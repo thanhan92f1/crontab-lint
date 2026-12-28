@@ -1,0 +1,13 @@
+MAILTO=""
+* * * * * /usr/local/bin/poll
+* 3 * * * /usr/local/bin/nightly
+0 0 31 2 * /usr/local/bin/never
+0 12 1 * 1 /usr/local/bin/either
+0 4 * * * tar czf /backup/home-$(date +%F).tgz /home
+5 4 * * * ./scripts/cleanup.sh
+6 4 * * * sudo systemctl restart app
+70 * * * * /bin/true
+@fortnightly /bin/true
+0 0 * *
+*/90 * * * * /usr/local/bin/odd-step
+5 4 * * * ./scripts/cleanup.sh

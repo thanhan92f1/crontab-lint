@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import pytest
@@ -86,16 +87,14 @@ def test_unbalanced_quote_env() -> None:
     assert codes('MAILTO="oops\n') == ["CL007"]
 
 
+@pytest.mark.skipif(os.name != "posix", reason="cron command paths are POSIX paths")
 def test_check_commands(tmp_path: Path) -> None:
     script = tmp_path / "job"
     script.write_text("#!/bin/sh\n")
     script.chmod(0o644)
     text = f"0 1 * * * {script}\n0 2 * * * {tmp_path / 'nope'}\n"
     found = [f.message for f in lint_text(text, "t", Options(check_commands=True))]
-    import os
-
-    if os.name == "posix":
-        assert any("not executable" in m for m in found)
+    assert any("not executable" in m for m in found)
     assert any("does not exist" in m for m in found)
 
 
